@@ -1,0 +1,22 @@
+# Procura todo dia no site do Sinduscon-MG as tabelas do CUB/m² e guarda os PDFs oficiais em cub/.
+# O VTN Hub lê esses PDFs sozinho (botão "Atualizar CUB sozinho" ou ao abrir como administrador).
+name: CUB Sinduscon-MG
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar tabelas novas
+        run: bash .github/cub.sh
+      - name: Guardar no repositório
+        run: |
+          git config user.name "VTN Hub (CUB)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cub
+          git diff --cached --quiet || (git commit -m "CUB: tabelas do Sinduscon-MG" && git push)
